@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Party Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pine:#0f2e23; --pine-2:#174233; --cream:#fbf7ee; --card:#fffdf8;
+    --line:#e8dfcc; --ink:#1f2a24; --muted:#6b7369; --red:#b3261e; --red-soft:#f6e3e0;
+    --gold:#c9a14a; --gold-soft:#f5ecd6; --green-soft:#e3efe7;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(ellipse at top,var(--pine-2),var(--pine) 60%);min-height:100vh;}
+  #snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:32px 16px 48px}
+  .card{background:var(--card);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}
+  header{text-align:center;padding:36px 24px 24px;background:linear-gradient(var(--cream),var(--card));border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:"Fraunces",serif;font-style:italic;color:var(--gold);font-size:15px;margin:0 0 6px}
+  h1{font-family:"Fraunces",serif;color:var(--red);font-size:36px;line-height:1.1;margin:0 0 10px}
+  .sub{color:var(--muted);margin:0 auto;max-width:420px;font-size:15px;line-height:1.5}
+  .me{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:18px}
+  .me label{font-weight:700;font-size:14px}
+  section{padding:24px;border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  h2{font-family:"Fraunces",serif;font-size:22px;margin:0 0 4px;color:var(--pine)}
+  .hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+  input,select{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+  input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+  button{font:inherit;font-weight:700;font-size:14px;border:none;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--pine);color:#fff}
+  button:hover{filter:brightness(1.15)}
+  button:disabled{opacity:.5;cursor:default}
+  button.ghost{background:transparent;color:var(--muted);padding:4px 8px;font-weight:500}
+  button.ghost:hover{color:var(--red)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row > input{flex:1 1 180px}
+  .chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+  .chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border:2px solid var(--line);
+    border-radius:12px;background:#fff;color:var(--ink);text-align:left;font-weight:500}
+  .chip small{color:var(--muted);font-size:12px}
+  .chip.on{border-color:var(--pine);background:var(--green-soft)}
+  .chip.on::after{content:"✓ I can come";font-size:12px;color:var(--pine);font-weight:700}
+  .tally{margin-top:18px;display:grid;gap:12px}
+  .bar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px;gap:8px}
+  .bar{height:10px;background:var(--gold-soft);border-radius:99px;overflow:hidden}
+  .bar > span{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .4s}
+  .lead .bar > span{background:var(--red)}
+  .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--red-soft);color:var(--red);margin-left:6px;vertical-align:1px}
+  .names{font-size:12px;color:var(--muted);margin-top:4px}
+  .list{display:grid;gap:10px;margin-top:16px}
+  .venue{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .vote{display:flex;flex-direction:column;align-items:center;min-width:56px;padding:8px;border-radius:10px;background:var(--gold-soft);color:var(--ink)}
+  .vote b{font-size:18px}
+  .vote span{font-size:11px;font-weight:500}
+  .vote.on{background:var(--red);color:#fff}
+  .venue .body{flex:1;min-width:0}
+  .venue .title{font-weight:700;overflow-wrap:anywhere}
+  .meta{font-size:12px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .meta a{color:var(--red)}
+  .cat{margin-top:14px}
+  .cat h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px;display:flex;justify-content:space-between}
+  .dish{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:14px}
+  .dish .who{color:var(--muted)}
+  .empty{font-size:13px;color:var(--muted);font-style:italic;padding:4px 2px}
+  .status{text-align:center;font-size:13px;color:rgba(255,255,255,.75);margin-top:14px;min-height:18px}
+  .demo{background:var(--gold-soft);color:#6b5520;font-size:13px;padding:10px 16px;text-align:center}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;
+    padding:12px 18px;border-radius:12px;font-size:14px;z-index:5;transition:transform .3s;max-width:90vw}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .toast.err{background:var(--red)}
+  footer{text-align:center;padding:20px;font-family:"Fraunces",serif;color:var(--red);font-size:18px;background:var(--cream)}
+  @media (max-width:480px){h1{font-size:30px} section{padding:20px 16px}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap">
+  <div class="card">
+    <div class="demo" id="demoNote" hidden>Preview mode: responses are only saved in this browser. Follow README.md to connect the Google Sheet.</div>
+    <header>
+      <p class="eyebrow">Let's plan it together</p>
+      <h1 id="partyName">Christmas Party</h1>
+      <p class="sub" id="partyLine"></p>
+      <div class="me">
+        <label for="myName">Your name</label>
+        <input id="myName" maxlength="40" placeholder="e.g. Mia" autocomplete="nickname">
+        <button id="saveName" type="button">That's me</button>
+      </div>
+    </header>
+
+    <section id="secWhen">
+      <h2>When can you come?</h2>
+      <p class="hint">Tap every slot that works for you, then save. You can change it anytime.</p>
+      <div class="chips" id="slotChips"></div>
+      <button id="saveSlots" type="button">Save my availability</button>
+      <div class="tally" id="slotTally"></div>
+    </section>
+
+    <section id="secWhere">
+      <h2>Where should we go?</h2>
+      <p class="hint">Suggest a place, then vote for as many as you like. Tap again to remove your vote.</p>
+      <form class="row" id="venueForm">
+        <input id="venuePlace" maxlength="80" placeholder="Place name, e.g. Mia's house in QC" required>
+        <input id="venueLink" maxlength="300" placeholder="Google Maps link (optional)" type="url">
+        <button type="submit">Suggest</button>
+      </form>
+      <div class="list" id="venueList"></div>
+    </section>
+
+    <section id="secWhat">
+      <h2>What are you bringing?</h2>
+      <p class="hint">Pick a category and add what it is, if you know. Check the list first so we don't end up with five cakes!</p>
+      <form class="row" id="dishForm">
+        <select id="dishCat" aria-label="Category"></select>
+        <input id="dishDetail" maxlength="80" placeholder="What exactly? e.g. Pizza (optional)">
+        <button type="submit">Add</button>
+      </form>
+      <div id="dishList"></div>
+    </section>
+
+    <footer>Merry Christmas &amp; a Happy New Year!</footer>
+  </div>
+  <p class="status" id="status"></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   SETTINGS - edit these to fit your party
+   ===================================================================== */
+const CONFIG = {
+  partyName: "AMV Christmas Party",
+  partyLine: "Help us pick the date, the place, and the food. Enter your name first, then fill in each part.",
+
+  // Paste your Google Apps Script web app URL here (ends in /exec). See README.md.
+  // While this is empty, the page runs in preview mode (saves only in your own browser).
+  scriptUrl: "https://script.google.com/macros/s/AKfycbyJTN2elF9wqsYzefetKjvBR7I-t58bDDxpe4U5Ll3iXVEQA_xcgAwV9z6FNBoVgyp2/exec",
+
+  // Date/time options. The "id" is what gets saved in the Sheet, so keep each one unique.
+  slots: [
+    { id: "Dec23-Lunch",  day: "Wed, Dec 23", meal: "Lunch" },
+    { id: "Dec23-Dinner", day: "Wed, Dec 23", meal: "Dinner" },
+    { id: "Dec24-Lunch",  day: "Thu, Dec 24", meal: "Lunch" },
+    { id: "Dec24-Dinner", day: "Thu, Dec 24", meal: "Dinner" }
+  ],
+
+  // Potluck categories, in the order they are shown.
+  categories: ["Main", "Side dish", "Rice / Pasta", "Dessert", "Drinks", "Snacks", "Other"],
+
+  // How often the page checks for other people's updates (seconds).
+  refreshSeconds: 30
+};
+/* ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const norm = s => String(s || "").trim().toLowerCase();
+const isMe = s => me && norm(s) === norm(me);
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid != null) n.append(kid.nodeType ? kid : String(kid));
+  return n;
+}
+
+/* ---------- storage: Google Sheet, or this browser in preview mode ---------- */
+const LS_NAME = "xmas-planner-name", LS_DEMO = "xmas-planner-demo";
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+
+const remoteStore = {
+  async load() {
+    const r = await fetch(CONFIG.scriptUrl, { cache: "no-store" });
+    return check(await r.json());
+  },
+  async post(body) {
+    // text/plain avoids a CORS pre-check that Google Apps Script doesn't support
+    const r = await fetch(CONFIG.scriptUrl, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body)
+    });
+    return check(await r.json());
+  }
+};
+function check(data) {
+  if (!data || data.ok === false) throw new Error((data && data.error) || "Something went wrong.");
+  return data;
+}
+
+// Preview mode: same rules as Code.gs, but saved in this browser only.
+let memoryDb = null;
+const localStore = {
+  db() {
+    if (!memoryDb) {
+      try { memoryDb = JSON.parse(ls.get(LS_DEMO)); } catch (e) {}
+      memoryDb = memoryDb || { availability: [], venues: [], votes: [], potluck: [] };
+    }
+    return memoryDb;
+  },
+  async load() { return JSON.parse(JSON.stringify(this.db())); },
+  async post(b) {
+    const db = this.db(), name = String(b.name || "").trim(), now = new Date().toLocaleString();
+    const id = () => Math.random().toString(16).slice(2, 10);
+    if (!name) throw new Error("Please enter your name first.");
+    if (b.action === "setAvailability") {
+      const row = db.availability.find(r => norm(r.Name) === norm(name));
+      const Slots = b.slots.join(",");
+      if (row) Object.assign(row, { Name: name, Slots, Updated: now });
+      else db.availability.push({ Name: name, Slots, Updated: now });
+    } else if (b.action === "addVenue") {
+      if (db.venues.some(v => norm(v.Place) === norm(b.place))) throw new Error("That place has already been proposed - vote for it instead!");
+      db.venues.push({ ID: id(), Place: b.place, MapsLink: /^https:\/\//i.test(b.link) ? b.link : "", ProposedBy: name, Created: now });
+    } else if (b.action === "toggleVote") {
+      const i = db.votes.findIndex(v => v.VenueID === b.venueId && norm(v.Voter) === norm(name));
+      if (i >= 0) db.votes.splice(i, 1); else db.votes.push({ VenueID: b.venueId, Voter: name, Created: now });
+    } else if (b.action === "removeVenue") {
+      const v = db.venues.find(x => x.ID === b.venueId);
+      if (v && norm(v.ProposedBy) !== norm(name)) throw new Error("Only the person who proposed it can remove it.");
+      db.venues = db.venues.filter(x => x.ID !== b.venueId);
+      db.votes = db.votes.filter(x => x.VenueID !== b.venueId);
+    } else if (b.action === "addDish") {
+      db.potluck.push({ ID: id(), Name: name, Category: b.category, Detail: b.detail, Created: now });
+    } else if (b.action === "removeDish") {
+      const d = db.potluck.find(x => x.ID === b.dishId);
+      if (d && norm(d.Name) !== norm(name)) throw new Error("Only the person who added it can remove it.");
+      db.potluck = db.potluck.filter(x => x.ID !== b.dishId);
+    }
+    ls.set(LS_DEMO, JSON.stringify(db));
+    return this.load();
+  }
+};
+
+const store = CONFIG.scriptUrl ? remoteStore : localStore;
+
+/* ---------- state ---------- */
+let state = { availability: [], venues: [], votes: [], potluck: [] };
+let me = (ls.get(LS_NAME) || "").trim();
+let picked = new Set();      // slots selected on screen
+let slotsDirty = false;      // true once the person changes chips but hasn't saved
+let busy = false;
+
+function normalize(d) {
+  const arr = x => Array.isArray(x) ? x : [];
+  const str = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, String(v == null ? "" : v)]));
+  return {
+    availability: arr(d.availability).map(str),
+    venues: arr(d.venues).map(str),
+    votes: arr(d.votes).map(str),
+    potluck: arr(d.potluck).map(str)
+  };
+}
+
+async function refresh(quiet) {
+  if (busy) return;
+  try {
+    state = normalize(await store.load());
+    render();
+    setStatus("Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+  } catch (e) {
+    if (!quiet) setStatus("Couldn't load the latest responses. Check your connection and refresh.");
+  }
+}
+
+async function act(payload, okMsg) {
+  if (!me) { toast("Enter your name at the top first.", true); $("myName").focus(); return false; }
+  busy = true; setButtons(true);
+  try {
+    state = normalize(await store.post({ ...payload, name: me }));
+    render();
+    if (okMsg) toast(okMsg);
+    return true;
+  } catch (e) {
+    toast(e.message || "Couldn't save. Please try again.", true);
+    return false;
+  } finally {
+    busy = false; setButtons(false);
+  }
+}
+
+function setButtons(disabled) {
+  document.querySelectorAll("button").forEach(b => { b.disabled = disabled; });
+}
+
+/* ---------- rendering ---------- */
+function render() {
+  renderSlots(); renderVenues(); renderDishes();
+}
+
+function renderSlots() {
+  const mine = state.availability.find(r => isMe(r.Name));
+  if (!slotsDirty) picked = new Set(mine && mine.Slots ? mine.Slots.split(",") : []);
+
+  $("slotChips").replaceChildren(...CONFIG.slots.map(s =>
+    el("button", {
+      type: "button", class: "chip" + (picked.has(s.id) ? " on" : ""), "aria-pressed": picked.has(s.id) ? "true" : "false",
+      onclick: () => { picked.has(s.id) ? picked.delete(s.id) : picked.add(s.id); slotsDirty = true; renderSlots(); }
+    }, el("small", {}, s.day), el("strong", {}, s.meal))
+  ));
+
+  const total = state.availability.length;
+  const counts = CONFIG.slots.map(s => state.availability.filter(r => r.Slots.split(",").includes(s.id)));
+  const max = Math.max(0, ...counts.map(c => c.length));
+  $("slotTally").replaceChildren(
+    el("div", { class: "hint", style: "margin:0" }, total ? `${total} ${total === 1 ? "person has" : "people have"} answered so far` : "No answers yet. Be the first!"),
+    ...CONFIG.slots.map((s, i) => {
+      const who = counts[i], lead = max > 0 && who.length === max;
+      return el("div", { class: lead ? "lead" : "" },
+        el("div", { class: "bar-head" },
+          el("span", {}, `${s.day} · ${s.meal}`, lead ? el("span", { class: "badge" }, "Leading") : null),
+          el("strong", {}, `${who.length}/${total}`)),
+        el("div", { class: "bar" }, el("span", { style: `width:${total ? (who.length / total) * 100 : 0}%` })),
+        who.length ? el("div", { class: "names" }, who.map(r => r.Name).join(", ")) : null);
+    })
+  );
+}
+
+function renderVenues() {
+  const votesFor = id => state.votes.filter(v => v.VenueID === id);
+  const list = state.venues.slice().sort((a, b) => votesFor(b.ID).length - votesFor(a.ID).length);
+  if (!list.length) { $("venueList").replaceChildren(el("div", { class: "empty" }, "No places suggested yet.")); return; }
+  $("venueList").replaceChildren(...list.map(v => {
+    const vs = votesFor(v.ID), mine = vs.some(x => isMe(x.Voter));
+    const link = /^https:\/\//i.test(v.MapsLink) ? v.MapsLink : "";
+    return el("div", { class: "venue" },
+      el("button", {
+        type: "button", class: "vote" + (mine ? " on" : ""), "aria-pressed": mine ? "true" : "false",
+        title: mine ? "Remove my vote" : "Vote for this place",
+        onclick: () => act({ action: "toggleVote", venueId: v.ID })
+      }, el("b", {}, vs.length), el("span", {}, mine ? "Voted" : "Vote")),
+      el("div", { class: "body" },
+        el("div", { class: "title" }, v.Place),
+        el("div", { class: "meta" }, `Suggested by ${v.ProposedBy}`,
+          link ? [" · ", el("a", { href: link, target: "_blank", rel: "noopener noreferrer" }, "Open in Maps")] : null),
+        vs.length ? el("div", { class: "meta" }, "Votes: " + vs.map(x => x.Voter).join(", ")) : null),
+      isMe(v.ProposedBy) ? el("button", {
+        type: "button", class: "ghost", title: "Remove this suggestion",
+        onclick: () => { if (confirm(`Remove "${v.Place}" and its votes?`)) act({ action: "removeVenue", venueId: v.ID }, "Suggestion removed"); }
+      }, "Remove") : null
+    );
+  }));
+}
+
+function renderDishes() {
+  const cats = CONFIG.categories.slice();
+  state.potluck.forEach(d => { if (!cats.includes(d.Category)) cats.push(d.Category); });
+  $("dishList").replaceChildren(...cats.map(c => {
+    const items = state.potluck.filter(d => d.Category === c);
+    return el("div", { class: "cat" },
+      el("h3", {}, el("span", {}, c), el("span", {}, items.length)),
+      items.length ? items.map(d => el("div", { class: "dish" },
+        el("span", {}, d.Detail || c, el("span", { class: "who" }, " · " + d.Name)),
+        isMe(d.Name) ? el("button", {
+          type: "button", class: "ghost", title: "Remove",
+          onclick: () => act({ action: "removeDish", dishId: d.ID }, "Removed")
+        }, "Remove") : null
+      )) : el("div", { class: "empty" }, "Nobody yet"));
+  }));
+}
+
+/* ---------- events ---------- */
+function setMe() {
+  const v = $("myName").value.replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!v) { toast("Type your name first.", true); return; }
+  me = v; ls.set(LS_NAME, me); slotsDirty = false;
+  render(); toast(`Hi ${me}! 🎄`);
+}
+$("saveName").addEventListener("click", setMe);
+$("myName").addEventListener("keydown", e => { if (e.key === "Enter") setMe(); });
+
+$("saveSlots").addEventListener("click", async () => {
+  if (await act({ action: "setAvailability", slots: [...picked] }, "Availability saved")) { slotsDirty = false; renderSlots(); }
+});
+
+$("venueForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const place = $("venuePlace").value.trim(), link = $("venueLink").value.trim();
+  if (link && !/^https:\/\//i.test(link)) { toast("The Maps link should start with https://", true); return; }
+  if (await act({ action: "addVenue", place, link }, "Place suggested")) { $("venuePlace").value = ""; $("venueLink").value = ""; }
+});
+
+$("dishForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (await act({ action: "addDish", category: $("dishCat").value, detail: $("dishDetail").value.trim() }, "Added to the potluck")) $("dishDetail").value = "";
+});
+
+let toastTimer;
+function toast(msg, err) {
+  const t = $("toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = "toast"; }, 2800);
+}
+function setStatus(msg) { $("status").textContent = msg; }
+
+/* ---------- start ---------- */
+document.title = CONFIG.partyName + " – Planner";
+$("partyName").textContent = CONFIG.partyName;
+$("partyLine").textContent = CONFIG.partyLine;
+$("myName").value = me;
+$("demoNote").hidden = !!CONFIG.scriptUrl;
+$("dishCat").replaceChildren(...CONFIG.categories.map(c => el("option", { value: c }, c)));
+render();
+setStatus("Loading responses…");
+refresh();
+setInterval(() => { if (!document.hidden) refresh(true); }, CONFIG.refreshSeconds * 1000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
+
+/* ---------- falling snow ---------- */
+(function snow() {
+  const c = $("snow"), ctx = c.getContext("2d"); let flakes = [];
+  function size() { c.width = innerWidth; c.height = innerHeight;
+    flakes = Array.from({ length: Math.min(90, Math.floor(innerWidth / 12)) }, () => ({
+      x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * 2 + .6, s: Math.random() * .6 + .2, d: Math.random() * 2 * Math.PI })); }
+  size(); addEventListener("resize", size);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  (function tick() {
+    ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = "rgba(255,255,255,.75)";
+    for (const f of flakes) { f.y += f.s; f.d += .01; f.x += Math.sin(f.d) * .3;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</body>
+</html>
